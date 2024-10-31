@@ -1,0 +1,14 @@
+   1– 118  doc/src/services/mineru_sci_service.py
+ 119– 191  doc/src/services/mineru_service.py
+ 192– 460  doc/src/services/mineru_service_full.py
+ 461– 754  doc/src/services/mineru_with_images_service.py
+ 755– 986  doc/src/services/minio_storage.py
+ 987–1007  doc/src/services/omniai_service.py
+1008–1047  doc/src/services/ppt_service.py
+1048–1319  doc/src/services/vision_service.py
+1320–1353  doc/src/services/vision_service_genimi.py
+1354–1409  doc/src/services/vision_service_openai.py
+1410–1503  doc/src/services/vision_service_vllm.py
+1504–1820  doc/src/services/weaviate_service.py
+1821–1855  doc/src/utils/response_utils.py
+1856–1940  doc/src/services/tools/text_to_weaviate.py
