@@ -1,0 +1,79 @@
+{
+  "type": "retrospective compatibility simulation",
+  "target_date": "2024-10-31",
+  "time_zone": "Asia/Shanghai",
+  "direct_packages": {
+    "PyMuPDF": {
+      "version": "1.24.13",
+      "released_utc": "2024-10-29T15:41:19Z"
+    },
+    "fastapi": {
+      "version": "0.115.4",
+      "released_utc": "2024-10-27T22:02:00Z"
+    },
+    "uvicorn": {
+      "version": "0.32.0",
+      "released_utc": "2024-10-15T17:27:32Z"
+    },
+    "pydantic": {
+      "version": "2.9.2",
+      "released_utc": "2024-09-17T15:59:51Z"
+    },
+    "python-multipart": {
+      "version": "0.0.17",
+      "released_utc": "2024-10-31T07:09:13Z"
+    },
+    "python-dotenv": {
+      "version": "1.0.1",
+      "released_utc": "2024-01-23T06:32:58Z"
+    },
+    "openai": {
+      "version": "1.53.0",
+      "released_utc": "2024-10-30T16:30:38Z"
+    },
+    "google-generativeai": {
+      "version": "0.8.3",
+      "released_utc": "2024-10-07T15:46:08Z"
+    },
+    "python-pptx": {
+      "version": "1.0.2",
+      "released_utc": "2024-08-07T17:33:28Z"
+    },
+    "pillow": {
+      "version": "11.0.0",
+      "released_utc": "2024-10-15T14:21:49Z"
+    },
+    "beautifulsoup4": {
+      "version": "4.12.3",
+      "released_utc": "2024-01-17T16:53:12Z"
+    },
+    "pandas": {
+      "version": "2.2.3",
+      "released_utc": "2024-09-20T13:08:42Z"
+    },
+    "tiktoken": {
+      "version": "0.8.0",
+      "released_utc": "2024-10-03T22:43:17Z"
+    },
+    "weaviate-client": {
+      "version": "4.9.0",
+      "released_utc": "2024-10-17T08:29:50Z"
+    },
+    "loguru": {
+      "version": "0.7.2",
+      "released_utc": "2023-09-11T15:24:35Z"
+    },
+    "pypdfium2": {
+      "version": "4.30.0",
+      "released_utc": "2024-05-09T18:32:48Z"
+    },
+    "minio": {
+      "version": "7.2.10",
+      "released_utc": "2024-10-24T20:23:55Z"
+    },
+    "httpx": {
+      "version": "0.27.0",
+      "released_utc": "2024-02-21T13:07:50Z"
+    }
+  }
+}
