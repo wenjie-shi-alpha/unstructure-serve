@@ -2,9 +2,7 @@ import os
 import tempfile
 import re
 from src.services.mineru_service_full import parse_doc
-
 from src.models.models import ResponseWithPageNum, TextElementWithPageNum
-
 
 def clean_text(text):
     """Clean text to remove surrogate characters and other problematic encodings"""
@@ -22,13 +20,11 @@ def clean_text(text):
 
     return text
 
-
 def image_text(item):
     captions = item.get("img_caption") or []
     footnotes = item.get("img_footnote") or []
     combined_text = "\n".join([*captions, *footnotes])
     return clean_text(combined_text)
-
 
 def table_text(item):
     text_parts = [
@@ -39,9 +35,7 @@ def table_text(item):
     combined_text = "\n".join(filter(None, text_parts))
     return clean_text(combined_text)
 
-
 def mineru_service(file_path):
-
     with tempfile.TemporaryDirectory() as tmp_dir:
         content_list_content, _ = parse_doc([file_path], tmp_dir)
         response = ResponseWithPageNum(
@@ -50,7 +44,9 @@ def mineru_service(file_path):
                     text=(
                         clean_text(item["text"])
                         if item["type"] in ("text", "equation")
-                        else table_text(item) if item["type"] == "table" else image_text(item)
+                        else table_text(item)
+                        if item["type"] == "table"
+                        else image_text(item)
                     ),
                     page_number=item["page_idx"] + 1,
                 )
@@ -74,3 +70,4 @@ def mineru_service(file_path):
         )
 
         return response
+

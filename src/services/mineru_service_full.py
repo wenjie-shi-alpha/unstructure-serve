@@ -1,4 +1,5 @@
 # Copyright (c) Opendatalab. All rights reserved.
+
 import copy
 import json
 import os
@@ -19,30 +20,28 @@ from mineru.backend.pipeline.model_json_to_middle_json import (
 from mineru.backend.vlm.vlm_middle_json_mkcontent import union_make as vlm_union_make
 from mineru.utils.models_download_utils import auto_download_and_get_model_root_path
 
-
 def do_parse(
-    output_dir,  # Output directory for storing parsing results
-    pdf_file_names: list[str],  # List of PDF file names to be parsed
-    pdf_bytes_list: list[bytes],  # List of PDF bytes to be parsed
-    p_lang_list: list[str],  # List of languages for each PDF, default is 'ch' (Chinese)
-    backend="pipeline",  # The backend for parsing PDF, default is 'pipeline'
-    parse_method="auto",  # The method for parsing PDF, default is 'auto'
-    p_formula_enable=True,  # Enable formula parsing
-    p_table_enable=True,  # Enable table parsing
-    server_url=None,  # Server URL for vlm-sglang-client backend
-    f_draw_layout_bbox=True,  # Whether to draw layout bounding boxes
-    f_draw_span_bbox=True,  # Whether to draw span bounding boxes
-    f_dump_md=False,  # Whether to dump markdown files
-    f_dump_middle_json=False,  # Whether to dump middle JSON files
-    f_dump_model_output=False,  # Whether to dump model output files
-    f_dump_orig_pdf=False,  # Whether to dump original PDF files
-    f_dump_content_list=False,  # Whether to dump content list files
-    f_make_md_mode=MakeMode.MM_MD,  # The mode for making markdown content, default is MM_MD
-    start_page_id=0,  # Start page ID for parsing, default is 0
-    end_page_id=None,  # End page ID for parsing, default is None (parse all pages until the end of the document)
-    return_content_list=True,  # Whether to return content lists
-):  # Store all content lists if returning them
-
+    output_dir,
+    pdf_file_names: list[str],
+    pdf_bytes_list: list[bytes],
+    p_lang_list: list[str],
+    backend="pipeline",
+    parse_method="auto",
+    p_formula_enable=True,
+    p_table_enable=True,
+    server_url=None,
+    f_draw_layout_bbox=True,
+    f_draw_span_bbox=True,
+    f_dump_md=False,
+    f_dump_middle_json=False,
+    f_dump_model_output=False,
+    f_dump_orig_pdf=False,
+    f_dump_content_list=False,
+    f_make_md_mode=MakeMode.MM_MD,
+    start_page_id=0,
+    end_page_id=None,
+    return_content_list=True,
+):
     if backend == "pipeline":
         for idx, pdf_bytes in enumerate(pdf_bytes_list):
             new_pdf_bytes = convert_pdf_bytes_to_bytes_by_pypdfium2(
@@ -99,7 +98,6 @@ def do_parse(
                     md_content_str,
                 )
 
-            # Generate content list if needed for saving or returning
             if f_dump_content_list or return_content_list:
                 image_dir = str(os.path.basename(local_image_dir))
                 content_list = pipeline_union_make(pdf_info, MakeMode.CONTENT_LIST, image_dir)
@@ -164,7 +162,6 @@ def do_parse(
                     md_content_str,
                 )
 
-            # Generate content list if needed for saving or returning
             if f_dump_content_list or return_content_list:
                 image_dir = str(os.path.basename(local_image_dir))
                 content_list = vlm_union_make(pdf_info, MakeMode.CONTENT_LIST, image_dir)
@@ -190,10 +187,8 @@ def do_parse(
 
             logger.info(f"local output dir is {local_md_dir}")
 
-    # Return content lists if requested
     if return_content_list:
         return content_list, local_md_dir
-
 
 def parse_doc(
     path_list: list[Path],
@@ -202,14 +197,15 @@ def parse_doc(
     backend="pipeline",
     method="auto",
     server_url=None,
-    start_page_id=0,  # Start page ID for parsing, default is 0
-    end_page_id=None,  # End page ID for parsing, default is None (parse all pages until the end of the document)
+    start_page_id=0,
+    end_page_id=None,
 ):
     """
     Parameter description:
     path_list: List of document paths to be parsed, can be PDF or image files.
     output_dir: Output directory for storing parsing results.
-    lang: Language option, default is 'ch', optional values include['ch', 'ch_server', 'ch_lite', 'en', 'korean', 'japan', 'chinese_cht', 'ta', 'te', 'ka']。
+    lang: Language option, default is 'ch', optional values include['ch', 'ch_server', 'ch_lite', 'en', 'korean', 'japan',
+'chinese_cht', 'ta', 'te', 'ka']。
         Input the languages in the pdf (if known) to improve OCR accuracy.  Optional.
         Adapted only for the case where the backend is set to "pipeline"
     backend: the backend for parsing pdf:
@@ -224,7 +220,8 @@ def parse_doc(
         ocr: Use OCR method for image-based PDFs.
         Without method specified, 'auto' will be used by default.
         Adapted only for the case where the backend is set to "pipeline".
-    server_url: When the backend is `sglang-client`, you need to specify the server_url, for example:`http://127.0.0.1:30000`
+    server_url: When the backend is `sglang-client`, you need to specify the server_url, for
+example:`http://127.0.0.1:30000`
     """
     try:
         file_name_list = []
@@ -251,9 +248,7 @@ def parse_doc(
     except Exception as e:
         logger.exception(e)
 
-
 if __name__ == "__main__":
-    # args
     __dir__ = os.path.dirname(os.path.abspath(__file__))
     pdf_files_dir = os.path.join(__dir__, "../../pdfs")
     output_dir = os.path.join(__dir__, "./../output")
@@ -265,13 +260,10 @@ if __name__ == "__main__":
         if doc_path.suffix in pdf_suffixes + image_suffixes:
             doc_path_list.append(doc_path)
 
-    """如果您由于网络问题无法下载模型，可以设置环境变量MINERU_MODEL_SOURCE为modelscope使用免代理仓库下载模型"""
     os.environ["MINERU_MODEL_SOURCE"] = "modelscope"
 
-    """Use pipeline mode if your environment does not support VLM"""
     parse_doc(doc_path_list, output_dir, backend="pipeline")
 
-    """To enable VLM mode, change the backend to 'vlm-xxx'"""
-    # parse_doc(doc_path_list, output_dir, backend="vlm-transformers")  # more general.
-    # parse_doc(doc_path_list, output_dir, backend="vlm-sglang-engine")  # faster(engine).
-    # parse_doc(doc_path_list, output_dir, backend="vlm-sglang-client", server_url="http://127.0.0.1:30000"）  # faster(client).
+    # parse_doc(doc_path_list, output_dir, backend="vlm-transformers")
+    # parse_doc(doc_path_list, output_dir, backend="vlm-sglang-engine")
+    # parse_doc(doc_path_list, output_dir, backend="vlm-sglang-client", server_url="http://127.0.0.1:30000")

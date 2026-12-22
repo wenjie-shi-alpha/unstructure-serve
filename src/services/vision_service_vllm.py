@@ -9,7 +9,6 @@ from src.config.config import VLLM_API_KEY, VLLM_BASE_URL
 DEFAULT_VISION_MODEL = "Qwen/Qwen3-VL-30B-A3B-Instruct"
 _FALLBACK_API_KEY = "not-required"
 
-
 def _resolve_api_key() -> str:
     env_override = os.getenv("VLLM_API_KEY")
     if env_override:
@@ -17,7 +16,6 @@ def _resolve_api_key() -> str:
     if VLLM_API_KEY:
         return VLLM_API_KEY
     return _FALLBACK_API_KEY
-
 
 def _resolve_base_url() -> Optional[str]:
     env_override = os.getenv("VLLM_BASE_URL")
@@ -27,7 +25,6 @@ def _resolve_base_url() -> Optional[str]:
         return VLLM_BASE_URL.strip()
     return None
 
-
 def _has_configured_api_key() -> bool:
     env_override = os.getenv("VLLM_API_KEY")
     if env_override and env_override.strip():
@@ -36,10 +33,8 @@ def _has_configured_api_key() -> bool:
         return True
     return False
 
-
 def has_vllm_credentials() -> bool:
     return bool(_resolve_base_url() or _has_configured_api_key())
-
 
 _client: Optional[OpenAI] = None
 _base_url = _resolve_base_url()
@@ -48,18 +43,14 @@ if _base_url:
 elif _has_configured_api_key():
     _client = OpenAI(api_key=_resolve_api_key())
 
-
-# Function to encode the image
 def encode_image(image_path):
     with open(image_path, "rb") as image_file:
         return base64.b64encode(image_file.read()).decode("utf-8")
-
 
 def _resolve_model(explicit: Optional[str] = None) -> str:
     if explicit:
         return explicit
     return DEFAULT_VISION_MODEL
-
 
 def _get_client() -> OpenAI:
     if _client is None:
@@ -67,7 +58,6 @@ def _get_client() -> OpenAI:
             "vLLM vision client is not configured. Set VLLM_BASE_URL or VLLM_API_KEY."
         )
     return _client
-
 
 def vision_completion_vllm(image_path: str, context: str = "", model: Optional[str] = None) -> str:
     base64_image = encode_image(image_path)

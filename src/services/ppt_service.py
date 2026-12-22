@@ -1,7 +1,6 @@
 from pptx import Presentation
 from unstructured.partition.pptx import partition_pptx
 
-
 def unstructure_ppt(file_name):
     prs = Presentation(file_name)
     elements = partition_pptx(

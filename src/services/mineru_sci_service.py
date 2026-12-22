@@ -2,9 +2,7 @@ import os
 import tempfile
 import re
 from src.services.mineru_service_full import parse_doc
-
 from src.models.models import ResponseWithPageNum, TextElementWithPageNum
-
 
 def clean_text(text):
     """Clean text to remove surrogate characters and other problematic encodings"""
@@ -22,13 +20,11 @@ def clean_text(text):
 
     return text
 
-
 def image_text(item):
     captions = item.get("img_caption") or []
     footnotes = item.get("img_footnote") or []
     combined_text = "\n".join([*captions, *footnotes])
     return clean_text(combined_text)
-
 
 def table_text(item):
     text_parts = [
@@ -38,7 +34,6 @@ def table_text(item):
     ]
     combined_text = "\n".join(filter(None, text_parts))
     return clean_text(combined_text)
-
 
 filter_patterns = [
     r"^\s*([ivxlcdm]+\.?|\d+\.?|\w+\.?)?\s*acknowledgements?\s*[:\.]?\s*$",
@@ -57,7 +52,6 @@ filter_patterns = [
     r"^\s*([ivxlcdm]+\.?|\d+\.?|\w+\.?)?\s*references?\s*[:\.]?\s*$",
 ]
 
-
 def is_filtered_section(text):
     """Check if the text matches any of the filter patterns"""
     if not text:
@@ -65,7 +59,6 @@ def is_filtered_section(text):
 
     text_normalized = text.strip().lower()
     return any(re.match(pattern, text_normalized, re.IGNORECASE) for pattern in filter_patterns)
-
 
 def filter_references(content_list):
     """Remove References section and everything until next text_level element"""
@@ -88,9 +81,7 @@ def filter_references(content_list):
 
     return filtered_content
 
-
 def mineru_service(file_path):
-
     with tempfile.TemporaryDirectory() as tmp_dir:
         content_list_content, _ = parse_doc([file_path], tmp_dir)
         content_list_content = filter_references(content_list_content)

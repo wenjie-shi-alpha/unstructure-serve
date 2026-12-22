@@ -11,7 +11,6 @@ from src.services.vision_service_genimi import vision_completion_genimi
 from src.services.vision_service_openai import vision_completion_openai
 from src.services.vision_service_vllm import has_vllm_credentials, vision_completion_vllm
 
-
 @dataclass(frozen=True)
 class ProviderSpec:
     key: str
@@ -20,14 +19,12 @@ class ProviderSpec:
     call: Callable[[str, str, Optional[str]], str]
     has_credentials: Callable[[], bool]
 
-
 def _env_list(name: str, fallback: List[str]) -> List[str]:
     raw = os.getenv(name)
     if not raw:
         return list(fallback)
     items = [item.strip() for item in raw.split(",") if item.strip()]
     return items or list(fallback)
-
 
 def _base_providers() -> Dict[str, ProviderSpec]:
     return {
@@ -53,7 +50,6 @@ def _base_providers() -> Dict[str, ProviderSpec]:
             has_credentials=has_vllm_credentials,
         ),
     }
-
 
 def _load_provider_specs() -> Dict[str, ProviderSpec]:
     base_specs = _base_providers()
@@ -105,13 +101,12 @@ def _load_provider_specs() -> Dict[str, ProviderSpec]:
 
     return specs
 
-
 PROVIDER_SPECS: Dict[str, ProviderSpec] = _load_provider_specs()
-
 
 if TYPE_CHECKING:
 
-    class VisionProvider(str, Enum): ...
+    class VisionProvider(str, Enum):
+        ...
 
 else:
     VisionProvider = Enum(
@@ -121,12 +116,10 @@ else:
         type=str,
     )
 
-
 def _sanitize_model_member(provider_key: str, model_name: str) -> str:
     base = f"{provider_key}_{re.sub(r'[^0-9A-Za-z]+', '_', model_name)}"
     sanitized = re.sub(r"_+", "_", base).strip("_")
     return sanitized.upper() or f"{provider_key.upper()}_MODEL"
-
 
 def _build_model_enum() -> Tuple[Enum, Dict[str, VisionProvider]]:
     members: Dict[str, str] = {}
@@ -151,15 +144,14 @@ def _build_model_enum() -> Tuple[Enum, Dict[str, VisionProvider]]:
         lookup,
     )
 
-
 if TYPE_CHECKING:
 
-    class VisionModel(str, Enum): ...
+    class VisionModel(str, Enum):
+        ...
 
     MODEL_PROVIDER_LOOKUP: Dict[str, VisionProvider]
 else:
     VisionModel, MODEL_PROVIDER_LOOKUP = _build_model_enum()
-
 
 DEFAULT_MODELS = {
     VisionProvider[spec.key.upper()]: spec.default_model for spec in PROVIDER_SPECS.values()
@@ -167,7 +159,6 @@ DEFAULT_MODELS = {
 
 AVAILABLE_PROVIDER_VALUES: List[str] = [spec.key for spec in PROVIDER_SPECS.values()]
 AVAILABLE_MODEL_VALUES: List[str] = list(MODEL_PROVIDER_LOOKUP.keys())
-
 
 def _normalize_provider(value: Optional[Union[VisionProvider, str]]) -> Optional[VisionProvider]:
     if value is None:
@@ -179,7 +170,6 @@ def _normalize_provider(value: Optional[Union[VisionProvider, str]]) -> Optional
         if provider.value == candidate:
             return provider
     return None
-
 
 def _resolve_provider(explicit: Optional[VisionProvider]) -> VisionProvider:
     if explicit:
@@ -196,7 +186,6 @@ def _resolve_provider(explicit: Optional[VisionProvider]) -> VisionProvider:
 
     return next(iter(VisionProvider))
 
-
 def _model_value(model: Optional[Union[VisionModel, str]]) -> Optional[str]:
     if model is None:
         return None
@@ -204,7 +193,6 @@ def _model_value(model: Optional[Union[VisionModel, str]]) -> Optional[str]:
         return model.value
     candidate = model.strip()
     return candidate or None
-
 
 def _resolve_model(
     provider: VisionProvider,
@@ -220,13 +208,11 @@ def _resolve_model(
 
     return PROVIDER_SPECS[provider.value].default_model
 
-
 def _provider_from_model(model: Optional[Union[VisionModel, str]]) -> Optional[VisionProvider]:
     model_value = _model_value(model)
     if not model_value:
         return None
     return MODEL_PROVIDER_LOOKUP.get(model_value)
-
 
 def vision_completion(
     image_path: str,
@@ -253,7 +239,7 @@ def vision_completion(
                 logger.info(
                     f"Vision response received from provider='{chosen.value}' model='{resolved_model}'"
                 )
-        except Exception as exc:  # noqa: broad-except - provider call may raise
+        except Exception as exc:
             logger.info(f"Vision provider '{chosen.value}' failed: {exc}")
     else:
         logger.info(
@@ -278,7 +264,7 @@ def vision_completion(
                     f"Vision response received from provider='{backup.value}' model='{fallback_model}'"
                 )
                 return fallback_result
-        except Exception as exc:  # noqa: broad-except - provider call may raise
+        except Exception as exc:
             logger.info(f"Vision provider '{backup.value}' failed: {exc}")
 
     raise RuntimeError(

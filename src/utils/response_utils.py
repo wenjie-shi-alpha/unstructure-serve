@@ -9,7 +9,6 @@ from fastapi import Query
 from fastapi.responses import Response
 from pydantic import BaseModel
 
-
 def pretty_response_flag(
     pretty: bool = Query(
         default=False,
@@ -17,13 +16,10 @@ def pretty_response_flag(
     ),
 ) -> bool:
     """Expose a shared query parameter for toggling pretty JSON responses."""
-
     return pretty
-
 
 def json_response(content: Any, pretty: bool, status_code: int = 200) -> Response:
     """Serialize ``content`` to JSON with optional pretty formatting."""
-
     if isinstance(content, BaseModel):
         payload = content.model_dump(mode="json")
     else:

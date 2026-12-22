@@ -13,7 +13,6 @@ from src.services.vision_service import (
     vision_completion,
 )
 
-
 def _env_context_window() -> int:
     raw_value = os.getenv("VISION_CONTEXT_WINDOW")
     if raw_value is None:
@@ -28,9 +27,7 @@ def _env_context_window() -> int:
         )
         return 2
 
-
 CONTEXT_WINDOW = _env_context_window()
-
 
 def clean_text(text: str) -> str:
     """Clean text to remove surrogate characters and other problematic encodings."""
@@ -42,13 +39,11 @@ def clean_text(text: str) -> str:
     except UnicodeError:
         return text.encode("ascii", errors="ignore").decode("ascii")
 
-
 def image_text(item: Dict) -> str:
     captions = item.get("img_caption") or []
     footnotes = item.get("img_footnote") or []
     text = "\n".join([*captions, *footnotes])
     return clean_text(text)
-
 
 def table_text(item: Dict) -> str:
     text = "\n".join(
@@ -62,7 +57,6 @@ def table_text(item: Dict) -> str:
         )
     )
     return clean_text(text)
-
 
 def get_prev_context(context_elements: List[Dict], cur_idx: int, n: int) -> str:
     """获取前 n 个非空上下文块文本，倒序拼接。"""
@@ -78,7 +72,6 @@ def get_prev_context(context_elements: List[Dict], cur_idx: int, n: int) -> str:
         j -= 1
     return "\n".join(res)
 
-
 def get_next_context(context_elements: List[Dict], cur_idx: int, n: int) -> str:
     """获取后 n 个非空上下文块文本，正序拼接。"""
     if cur_idx is None or not context_elements:
@@ -92,7 +85,6 @@ def get_next_context(context_elements: List[Dict], cur_idx: int, n: int) -> str:
                 res.append(text)
         j += 1
     return "\n".join(res)
-
 
 def _build_context_blocks(content_list: List[Dict]) -> List[Dict]:
     context_blocks: List[Dict] = []
@@ -128,14 +120,12 @@ def _build_context_blocks(content_list: List[Dict]) -> List[Dict]:
             context_blocks.append(block)
     return context_blocks
 
-
 def _reindex_blocks(blocks: List[Dict]) -> Dict[int, int]:
     return {
         id(block.get("orig_item")): idx
         for idx, block in enumerate(blocks)
         if block.get("orig_item") is not None
     }
-
 
 def _resolve_context_windows(
     working_blocks: List[Dict], cur_idx: Optional[int], item: Dict
@@ -166,7 +156,6 @@ def _resolve_context_windows(
         after_ctx = get_next_context(working_blocks, -1, n=CONTEXT_WINDOW)
     return {"before": before_ctx, "after": after_ctx}
 
-
 def _build_vision_prompt(item: Dict, contexts: Dict[str, str]) -> Tuple[str, List[Tuple[str, str]]]:
     captions = "\n".join(item.get("img_caption") or [])
     footnotes = "\n".join(item.get("img_footnote") or [])
@@ -182,21 +171,16 @@ def _build_vision_prompt(item: Dict, contexts: Dict[str, str]) -> Tuple[str, Lis
     prompt_lines = [f"{label}: {value}" for label, value in prompt_parts]
     return "\n".join(prompt_lines), prompt_parts
 
-
 def _log_vision_prompt(
     page_number: int, contexts: Dict[str, str], prompt_parts: Sequence[Tuple[str, str]]
 ) -> None:
     before_ctx = contexts.get("before", "").strip() or "<empty>"
     after_ctx = contexts.get("after", "").strip() or "<empty>"
-    # logger.info(
-    #     f"Vision context for page {page_number}\n  before: {before_ctx}\n  after: {after_ctx}"
-    # )
     if prompt_parts:
         formatted = "\n".join(f"  {label}: {value}" for label, value in prompt_parts)
         logger.info(f"Vision prompt payload for page {page_number}:\n{formatted}")
     else:
         logger.info(f"Vision prompt payload for page {page_number}: <empty>")
-
 
 def parse_with_images(
     file_path: str,
@@ -277,7 +261,7 @@ def parse_with_images(
                             "page_number": page_number,
                         }
                     )
-                except Exception as exc:  # noqa: broad-except - vision call can fail
+                except Exception as exc:
                     logger.info(f"Error processing image {image_count}/{total_images}: {str(exc)}")
                     img_txt = image_text(item)
                     if img_txt.strip():
@@ -300,7 +284,6 @@ def parse_with_images(
 
     logger.info(f"Completed processing all {total_images} images")
     return result_items
-
 
 def mineru_service(file_path: str) -> ResponseWithPageNum:
     payload = parse_with_images(file_path)

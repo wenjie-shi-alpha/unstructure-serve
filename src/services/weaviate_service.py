@@ -8,8 +8,8 @@ from typing import List, Tuple, Sequence, Union, Optional
 from weaviate.classes.config import Configure, DataType, Property, Tokenization
 
 # from weaviate.classes.init import Auth
-from src.services.tools.text_to_weaviate import merge_pickle_list, fix_utf8, num_tokens_from_string
 
+from src.services.tools.text_to_weaviate import merge_pickle_list, fix_utf8, num_tokens_from_string
 
 load_dotenv()
 
@@ -17,8 +17,8 @@ HTTP_HOST = os.environ["WEAVIATE_HTTP_HOST"]
 HTTP_PORT = os.environ["WEAVIATE_HTTP_PORT"]
 GRPC_HOST = os.environ["WEAVIATE_GRPC_HOST"]
 GRPC_PORT = os.environ["WEAVIATE_GRPC_PORT"]
-# WEAVIATE_API_KEY = os.environ.get("WEAVIATE_API_KEY")
 
+# WEAVIATE_API_KEY = os.environ.get("WEAVIATE_API_KEY")
 
 def get_client():
     """Create and return a fresh Weaviate client connection."""
@@ -31,7 +31,6 @@ def get_client():
         grpc_secure=False,
         # auth_credentials=Auth.api_key(WEAVIATE_API_KEY) if WEAVIATE_API_KEY else None,
     )
-
 
 def create_collection_if_not_exists(
     collection_name: str,
@@ -148,7 +147,6 @@ def create_collection_if_not_exists(
         if owned_client:
             client.close()
 
-
 def insert_text_chunks(
     collection_name: str,
     chunks_with_page: Union[Sequence[Tuple[str, int]], Sequence[str]],
@@ -165,7 +163,8 @@ def insert_text_chunks(
     respect ``max_tokens``.
 
     Args:
-        collection_name: Target collection (must already have required schema: content, source, doc_chunk_id, tags, page_number).
+        collection_name: Target collection (must already have required schema: content, source, doc_chunk_id, tags,
+page_number).
         chunks_with_page: Sequence of (text, page_number) tuples OR plain strings.
         source: Source identifier (original filename).
         max_tokens: Max tokens per stored chunk.
@@ -263,7 +262,6 @@ def insert_text_chunks(
     finally:
         client.close()
 
-
 def split_text_by_tokens(text, max_tokens=4000):
     if num_tokens_from_string(text) <= max_tokens:
         return [text]
@@ -287,7 +285,6 @@ def split_text_by_tokens(text, max_tokens=4000):
         chunks.append(" ".join(current_chunk))
 
     return chunks
-
 
 def split_chunks_with_token_limit(doc_id, text_list, source, max_tokens=4000):
     all_chunks = []

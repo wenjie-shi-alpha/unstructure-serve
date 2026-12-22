@@ -10,7 +10,6 @@ import pypdfium2 as pdfium
 from minio import Minio
 from minio.error import S3Error
 
-
 @dataclass
 class MinioConfig:
     endpoint: str
@@ -19,14 +18,11 @@ class MinioConfig:
     bucket: str
     secure: bool = False
 
-
 class MinioStorageError(RuntimeError):
     """Raised when MinIO operations fail."""
 
-
 class MinioObjectNotFound(MinioStorageError):
     """Raised when a requested MinIO object does not exist."""
-
 
 @dataclass
 class MinioAssetRecord:
@@ -36,14 +32,12 @@ class MinioAssetRecord:
     page_images: List[Tuple[int, str]] = field(default_factory=list)
     prefix: Optional[str] = None
 
-
 @dataclass
 class MinioObjectInfo:
     object_name: str
     size: Optional[int] = None
     content_type: Optional[str] = None
     etag: Optional[str] = None
-
 
 def parse_minio_endpoint(raw: str) -> Tuple[str, bool]:
     """Return (endpoint, secure) parsed from the user-supplied address."""
@@ -61,7 +55,6 @@ def parse_minio_endpoint(raw: str) -> Tuple[str, bool]:
     secure = parsed.scheme.lower() == "https"
     return endpoint, secure
 
-
 def create_client(cfg: MinioConfig) -> Minio:
     return Minio(
         cfg.endpoint,
@@ -69,7 +62,6 @@ def create_client(cfg: MinioConfig) -> Minio:
         secret_key=cfg.secret_key,
         secure=cfg.secure,
     )
-
 
 def ensure_bucket(client: Minio, bucket: str) -> None:
     try:
@@ -79,7 +71,6 @@ def ensure_bucket(client: Minio, bucket: str) -> None:
         # Ignore race where the bucket is created between exists() and make_bucket()
         if exc.code not in {"BucketAlreadyOwnedByYou", "BucketAlreadyExists"}:
             raise MinioStorageError(str(exc)) from exc
-
 
 def clear_prefix(client: Minio, bucket: str, prefix: str) -> None:
     normalized = prefix.strip("/")
@@ -92,7 +83,6 @@ def clear_prefix(client: Minio, bucket: str, prefix: str) -> None:
             client.remove_object(bucket, obj.object_name)
     except S3Error as exc:  # pragma: no cover - network interactions
         raise MinioStorageError(f"Failed to clear prefix '{prefix}': {exc}") from exc
-
 
 def upload_bytes(
     client: Minio,
@@ -112,7 +102,6 @@ def upload_bytes(
         content_type=content_type,
     )
 
-
 def upload_file(
     client: Minio,
     bucket: str,
@@ -122,7 +111,6 @@ def upload_file(
     content_type: Optional[str] = None,
 ) -> None:
     client.fput_object(bucket, object_name, file_path, content_type=content_type)
-
 
 def iter_pdf_page_jpegs(pdf_path: str, dpi: int = 150) -> Generator[Tuple[int, bytes], None, None]:
     """Yield (1-based page number, JPEG bytes) for each page in the PDF."""
@@ -149,10 +137,8 @@ def iter_pdf_page_jpegs(pdf_path: str, dpi: int = 150) -> Generator[Tuple[int, b
     finally:
         doc.close()
 
-
 def build_parsed_payload_json(payload: Sequence[dict]) -> bytes:
     return json.dumps(list(payload), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-
 
 def upload_pdf_bundle(
     client: Minio,
@@ -204,7 +190,6 @@ def upload_pdf_bundle(
         page_images=page_objects,
         prefix=normalized_prefix or None,
     )
-
 
 def prepare_object_download(
     client: Minio,
